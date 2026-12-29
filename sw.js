@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chronoai-pwa-v9.0.0';
+const CACHE_NAME = 'chronoai-github-v11.0.0';
 const APP_SHELL = [
   './',
   './index.html',
@@ -11,7 +11,7 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -29,6 +29,12 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -38,15 +44,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (req.mode === 'navigate') {
+  const indexUrl = new URL('./index.html', self.location.href).href;
+
+  // Network-first for HTML navigation & manifest so GitHub Pages updates reflect quickly
+  if (req.mode === 'navigate' || url.pathname.endsWith('manifest.json')) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            const targetKey = req.mode === 'navigate' ? indexUrl : req;
+            caches.open(CACHE_NAME).then((cache) => cache.put(targetKey, copy));
+          }
           return res;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match(req.mode === 'navigate' ? indexUrl : req))
     );
     return;
   }

@@ -6,7 +6,7 @@
   <title>ChronoAI</title>
 
   <!-- PWA Manifest & Icons -->
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest.json?v=11" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -237,6 +237,21 @@
       gap: 10px; font-size: 13px; font-weight: 600; flex-shrink: 0;
     }
     .install-banner.show { display: flex; }
+    .update-banner {
+      background: linear-gradient(90deg, #0284C7, #4F46E5);
+      color: #fff; padding: 9px 16px; display: none; align-items: center; justify-content: space-between;
+      gap: 10px; font-size: 13px; font-weight: 700; flex-shrink: 0;
+    }
+    .update-banner.show { display: flex; }
+    .app-mgr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .app-info-box {
+      background: var(--surface-2); border-radius: 12px; padding: 11px 13px;
+      font-size: 12.5px; color: var(--text-2); display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px;
+    }
+    .guide-step {
+      background: var(--surface-2); border-radius: 12px; padding: 12px 13px; margin-bottom: 10px; font-size: 13px; line-height: 1.6;
+    }
+    .guide-step strong { color: var(--text); }
     .install-banner-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .btn-white { background: #fff; color: var(--primary); padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; }
 
@@ -942,6 +957,7 @@
       .topbar-right .icon-btn { width: 32px; height: 32px; font-size: 15px; }
       #btnNewEvent { padding: 6px 10px; font-size: 12.5px; border-radius: 9px; margin-left: 2px; }
       .memo-cards-grid { grid-template-columns: 1fr; }
+      .app-mgr-grid { grid-template-columns: 1fr; }
 
       .view-scroll { padding: 12px 12px calc(var(--mob-nav-h) + 28px + var(--safe-bottom)); }
       .view-inner { gap: 12px; }
@@ -1144,7 +1160,7 @@
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
           </div>
           <div>
-            <div class="brand-name">ChronoAI</div>
+            <div class="brand-name">ChronoAI <span style="font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--primary-soft);color:var(--primary-text);vertical-align:middle;">v11</span></div>
             <div class="brand-sub"><span class="sync-dot" id="sideSyncDot"></span><span id="sideSyncText">로컬 모드</span></div>
           </div>
         </div>
@@ -1199,7 +1215,8 @@
       <div class="sidebar-footer" style="flex-wrap:wrap;">
         <button class="btn btn-soft btn-sm" style="flex:1;" id="btnImportIcsSide">.ics 가져오기</button>
         <button class="btn btn-soft btn-sm" style="flex:1;" id="btnExportIcs">.ics 내보내기</button>
-        <button class="btn btn-soft btn-sm" style="width:100%;" id="btnQuickBackup">JSON 백업</button>
+        <button class="btn btn-soft btn-sm" style="flex:1;" id="btnQuickBackup">JSON 백업</button>
+        <button class="btn btn-primary btn-sm" style="flex:1;" id="btnSideAppManage">📲 앱 설치·관리</button>
       </div>
     </aside>
 
@@ -1217,6 +1234,15 @@
         <div class="install-banner-actions">
           <button class="btn-white" id="btnBannerInstall">설치</button>
           <button style="color:#fff;opacity:0.85;font-size:16px;padding:2px 6px;" id="btnBannerClose">✕</button>
+        </div>
+      </div>
+
+      <!-- SW Auto-Update Banner -->
+      <div class="update-banner" id="updateBanner">
+        <span>🆕 새 버전이 GitHub에 업데이트되었습니다</span>
+        <div class="install-banner-actions">
+          <button class="btn-white" id="btnApplyUpdate" style="color:#0284C7;">지금 적용</button>
+          <button style="color:#fff;opacity:0.85;font-size:16px;padding:2px 6px;" id="btnCloseUpdateBanner">✕</button>
         </div>
       </div>
 
@@ -1702,6 +1728,37 @@
           <button type="submit" class="btn btn-primary">저장</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- App Install & Non-Login Management Guide Modal -->
+  <div class="modal-backdrop" id="appManageModal">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-head">
+        <div class="modal-title">📱 로그인·프로필 없이 앱 설치 및 관리</div>
+        <button class="icon-btn" id="closeAppManageModal">✕</button>
+      </div>
+      <div class="guide-step">
+        <strong>1. PC (Windows) — 크롬 로그인·프로필 없이 단독 앱으로 쓰기 (추천)</strong><br/>
+        • 아래 <strong>[PC 단독 앱 관리기(.bat) 다운로드]</strong> 버튼을 눌러 파일을 받은 뒤 실행하면 됩니다.<br/>
+        • 크롬 로그인이나 프로필 선택 없이 독립된 앱 창으로 실행되며, <strong>바탕화면 바로가기 생성 · 캐시 초기화 · 완전 삭제</strong>를 한 곳에서 관리할 수 있습니다.<br/>
+        • 크롬이나 Windows 기본 <strong>Microsoft Edge</strong>에서도 로그인 없이 주소창 오른쪽 <strong>[앱 설치]</strong> 아이콘을 눌러 설치할 수 있으며, 설치 후에는 Windows <code>설정 &gt; 앱 &gt; 설치된 앱</code> 또는 주소창 <code>edge://apps</code> / <code>chrome://apps</code>에서 관리·제거할 수 있습니다.
+      </div>
+      <div class="guide-step">
+        <strong>2. 갤럭시 폰 · 태블릿 — 비로그인 앱 설치 및 관리</strong><br/>
+        • <strong>삼성 인터넷</strong> 또는 <strong>크롬(로그인 안 해도 가능)</strong>으로 GitHub 주소 접속 → 우측 메뉴(☰ 또는 ⋮) → <strong>[현재 페이지 추가 &gt; 홈 화면]</strong> 또는 <strong>[앱 설치]</strong>를 누르면 일반 앱처럼 아이콘이 생깁니다.<br/>
+        • 앱 삭제는 홈 화면 아이콘 길게 누르기 → <strong>설치 삭제</strong>로 바로 가능합니다.
+      </div>
+      <div class="guide-step">
+        <strong>3. GitHub에 수정본 올린 뒤 업데이트 반영하기</strong><br/>
+        • 앱이 자동으로 새 버전을 감지해 상단 배너를 띄워줍니다.<br/>
+        • 바로 반영하고 싶다면 설정의 <strong>[🔄 최신 버전 강제 새로고침]</strong> 버튼을 누르세요. (일정·시간표·API 키 데이터는 유지됩니다.)
+      </div>
+      <div class="modal-foot" style="flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm" id="btnModalDownloadLauncher">💻 PC 단독 앱 관리기(.bat) 받기</button>
+        <button type="button" class="btn btn-soft btn-sm" id="btnModalCopyCmd">📋 실행 명령어 복사</button>
+        <button type="button" class="btn btn-soft" id="btnCloseAppManageFoot" style="margin-left:auto;">닫기</button>
+      </div>
     </div>
   </div>
 
@@ -5066,13 +5123,44 @@
         const notifPerm = ('Notification' in window) ? Notification.permission : 'unsupported';
         const cats = getCategories();
 
+        const appUrlDisplay = (location.protocol.startsWith('http') ? (location.origin + location.pathname) : '로컬 파일 실행 중');
+        const hostLabel = location.hostname.endsWith('github.io') ? 'GitHub Pages' : (location.protocol.startsWith('http') ? location.hostname : '로컬');
+        const storageBytes = (localStorage.getItem(STORAGE_STATE) || '').length + (localStorage.getItem(STORAGE_SETTINGS) || '').length;
+        const storageKb = (storageBytes / 1024).toFixed(1);
+
         root.innerHTML = `
           <div class="settings-stack">
+            <!-- GitHub Pages App Install, Standalone PC Launcher & App Management -->
+            <section class="card">
+              <div class="card-head">
+                <div class="card-title">📱 앱 설치 · 업데이트 · 앱 관리</div>
+                <span class="status-pill ${isStandalone ? 'ok' : ''}">${isStandalone ? '✓ 단독 앱 실행 중' : '웹 브라우저 모드'}</span>
+              </div>
+              <div class="app-info-box">
+                <div><strong>배포 환경:</strong> ${esc(hostLabel)} · <strong>버전:</strong> v11 (GitHub 앱 분리 최적화)</div>
+                <div style="word-break:break-all;"><strong>앱 주소:</strong> ${esc(appUrlDisplay)}</div>
+                <div><strong>저장 데이터:</strong> 일정 ${state.events.length} · 할 일 ${state.todos.length} · 메모 ${(state.notes||[]).length} · 약 ${storageKb} KB</div>
+              </div>
+              <div class="app-mgr-grid" style="margin-bottom:10px;">
+                <button class="btn btn-primary btn-sm" id="btnSetInstallApp">📲 ${deferredInstallPrompt ? '이 기기에 바로 앱 설치' : '비로그인 앱 설치 방법'}</button>
+                <button class="btn btn-soft btn-sm" id="btnDownloadPcLauncher">💻 PC 단독 앱 관리기(.bat) 받기</button>
+                <button class="btn btn-soft btn-sm" id="btnForceUpdateApp">🔄 최신 버전 강제 새로고침</button>
+                <button class="btn btn-soft btn-sm" id="btnClearCacheOnly">🧹 캐시만 정리 (데이터 유지)</button>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span class="hint" style="font-size:12px;">크롬·엣지 로그인이나 프로필 없이 PC 단독 창으로 실행·바로가기 생성·제거까지 관리할 수 있어요.</span>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-soft btn-sm" id="btnCopyLaunchCmd">📋 실행 명령어 복사</button>
+                  <button class="btn btn-soft btn-sm" id="btnOpenAppGuide">📖 가이드</button>
+                </div>
+              </div>
+            </section>
+
             <!-- Theme & Accent Color -->
             <section class="card">
               <div class="card-head">
                 <div class="card-title">🎨 테마 · 포인트 컬러 · 표시 옵션</div>
-                <span class="status-pill ${isStandalone ? 'ok' : ''}">${isStandalone ? 'PWA v9 앱' : 'PWA v9'}</span>
+                <span class="status-pill ${isStandalone ? 'ok' : ''}">${isStandalone ? 'PWA v11 (GitHub 앱)' : 'PWA v11 (GitHub)'}</span>
               </div>
               <div class="field">
                 <label>화면 모드</label>
@@ -5279,6 +5367,17 @@
             </section>
           </div>
         `;
+
+        // App Install & Management handlers
+        document.getElementById('btnSetInstallApp').onclick = () => {
+          if (deferredInstallPrompt) triggerInstallPrompt();
+          else openAppManageModal();
+        };
+        document.getElementById('btnDownloadPcLauncher').onclick = downloadPcStandaloneLauncher;
+        document.getElementById('btnForceUpdateApp').onclick = () => forceRefreshApp(true);
+        document.getElementById('btnClearCacheOnly').onclick = () => forceRefreshApp(false);
+        document.getElementById('btnCopyLaunchCmd').onclick = copyStandaloneCommand;
+        document.getElementById('btnOpenAppGuide').onclick = openAppManageModal;
 
         // Theme & Accent handlers
         root.querySelectorAll('[data-settheme]').forEach(btn => {
@@ -6224,26 +6323,181 @@ ${JSON.stringify({ events: compactEvents, todos: compactTodos, ddays: compactDda
         });
       }
 
-      // ---------- PWA Service Worker & Install ----------
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+      // ---------- PWA Service Worker, Auto-Update & Non-Login PC App Manager ----------
+      let swRegistration = null;
+      let waitingWorker = null;
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        window.addEventListener('load', async () => {
+          try {
+            const reg = await navigator.serviceWorker.register('./sw.js?v=11', { scope: './' });
+            reg.update().catch(() => {});
+            swRegistration = reg;
+            if (reg.waiting) {
+              waitingWorker = reg.waiting;
+              document.getElementById('updateBanner').classList.add('show');
+            }
+            reg.addEventListener('updatefound', () => {
+              const nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener('statechange', () => {
+                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                  waitingWorker = nw;
+                  document.getElementById('updateBanner').classList.add('show');
+                }
+              });
+            });
+          } catch {}
+        });
       }
+
       window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault(); deferredInstallPrompt = e;
+        e.preventDefault();
+        deferredInstallPrompt = e;
         document.getElementById('installBanner').classList.add('show');
+        if (activeTab === 'settings') renderMainView();
       });
       window.addEventListener('appinstalled', () => {
         deferredInstallPrompt = null;
         document.getElementById('installBanner').classList.remove('show');
         showToast('ChronoAI 앱 설치가 완료되었습니다! 🎉');
+        if (activeTab === 'settings') renderMainView();
       });
       async function triggerInstallPrompt() {
-        if (!deferredInstallPrompt) return;
+        if (!deferredInstallPrompt) { openAppManageModal(); return; }
         deferredInstallPrompt.prompt();
         const choice = await deferredInstallPrompt.userChoice;
         if (choice.outcome === 'accepted') document.getElementById('installBanner').classList.remove('show');
         deferredInstallPrompt = null;
       }
+
+      async function forceRefreshApp(doReload = true) {
+        try {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(r => r.unregister()));
+          }
+          if (doReload) {
+            showToast('캐시를 비우고 최신 버전을 불러옵니다...');
+            setTimeout(() => location.reload(), 450);
+          } else {
+            showToast('앱 캐시를 정리했습니다 (일정·설정은 그대로 유지됩니다)');
+          }
+        } catch (err) {
+          showToast('캐시 정리 중 오류: ' + (err.message || ''));
+        }
+      }
+
+      function getDeployedAppUrl() {
+        if (location.protocol.startsWith('http')) {
+          return location.origin + location.pathname;
+        }
+        return 'https://YOUR_GITHUB_ID.github.io/chronoai/';
+      }
+
+      function copyStandaloneCommand() {
+        const appUrl = getDeployedAppUrl();
+        const cmd = `msedge --app="${appUrl}" --user-data-dir="%LOCALAPPDATA%\\ChronoAI_Standalone_App" --no-first-run`;
+        navigator.clipboard.writeText(cmd)
+          .then(() => showToast('단독 실행 명령어가 복사되었습니다! (Windows 바로가기 대상으로 붙여넣기)'))
+          .catch(() => prompt('아래 명령어를 복사해 Windows 바로가기 대상으로 붙여넣으세요:', cmd));
+      }
+
+      function downloadPcStandaloneLauncher() {
+        const appUrl = getDeployedAppUrl();
+        const batLines = [
+          '@echo off',
+          'chcp 65001 >nul',
+          'title ChronoAI PC 단독 앱 관리기 (로그인·프로필 없음)',
+          `set "APP_URL=${appUrl}"`,
+          'set "DATA_DIR=%LOCALAPPDATA%\\ChronoAI_Standalone_App"',
+          'set "BROWSER="',
+          'if exist "%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe" set "BROWSER=%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe"',
+          'if not defined BROWSER if exist "%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe" set "BROWSER=%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe"',
+          'if not defined BROWSER if exist "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" set "BROWSER=%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe"',
+          'if not defined BROWSER if exist "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" set "BROWSER=%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe"',
+          'if not defined BROWSER if exist "%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe" set "BROWSER=%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe"',
+          '',
+          ':MENU',
+          'cls',
+          'echo ======================================================',
+          'echo   ChronoAI PC 단독 앱 관리기 (크롬 로그인·프로필 없음)',
+          'echo ======================================================',
+          'echo   연결 주소: %APP_URL%',
+          'echo   전용 폴더: %DATA_DIR%',
+          'echo ------------------------------------------------------',
+          'echo   [1] ChronoAI 단독 앱 바로 실행',
+          'echo   [2] 바탕화면에 ChronoAI 바로가기 만들기',
+          'echo   [3] 시작 메뉴에 ChronoAI 등록하기',
+          'echo   [4] 앱 캐시만 초기화 (업데이트 반영, 일정 유지)',
+          'echo   [5] PC 단독 앱 완전 제거 (바로가기 + 전용 폴더 삭제)',
+          'echo   [0] 종료',
+          'echo ======================================================',
+          'set /p "SEL=번호를 입력하고 Enter를 누르세요: "',
+          'if "%SEL%"=="1" goto RUN_APP',
+          'if "%SEL%"=="2" goto MAKE_DESKTOP',
+          'if "%SEL%"=="3" goto MAKE_START',
+          'if "%SEL%"=="4" goto CLEAR_CACHE',
+          'if "%SEL%"=="5" goto UNINSTALL',
+          'if "%SEL%"=="0" exit /b',
+          'goto MENU',
+          '',
+          ':RUN_APP',
+          'if not defined BROWSER (',
+          '  echo Edge 또는 Chrome 브라우저를 찾을 수 없습니다.',
+          '  pause',
+          '  goto MENU',
+          ')',
+          'start "" "%BROWSER%" --app="%APP_URL%" --user-data-dir="%DATA_DIR%" --no-first-run --no-default-browser-check',
+          'exit /b',
+          '',
+          ':MAKE_DESKTOP',
+          'if not defined BROWSER ( echo 브라우저를 찾을 수 없습니다. & pause & goto MENU )',
+          'powershell -NoProfile -Command "$ws=New-Object -ComObject WScript.Shell; $s=$ws.CreateShortcut([Environment]::GetFolderPath(\'Desktop\')+\'\\ChronoAI.lnk\'); $s.TargetPath=\'%BROWSER%\'; $s.Arguments=\'--app=%APP_URL% --user-data-dir=\"%DATA_DIR%\" --no-first-run --no-default-browser-check\'; $s.IconLocation=\'%BROWSER%,0\'; $s.Save()"',
+          'echo.',
+          'echo [완료] 바탕화면에 ChronoAI 바로가기가 생성되었습니다!',
+          'pause',
+          'goto MENU',
+          '',
+          ':MAKE_START',
+          'if not defined BROWSER ( echo 브라우저를 찾을 수 없습니다. & pause & goto MENU )',
+          'powershell -NoProfile -Command "$ws=New-Object -ComObject WScript.Shell; $s=$ws.CreateShortcut([Environment]::GetFolderPath(\'Programs\')+\'\\ChronoAI.lnk\'); $s.TargetPath=\'%BROWSER%\'; $s.Arguments=\'--app=%APP_URL% --user-data-dir=\"%DATA_DIR%\" --no-first-run --no-default-browser-check\'; $s.IconLocation=\'%BROWSER%,0\'; $s.Save()"',
+          'echo.',
+          'echo [완료] 시작 메뉴에 ChronoAI가 등록되었습니다!',
+          'pause',
+          'goto MENU',
+          '',
+          ':CLEAR_CACHE',
+          'if exist "%DATA_DIR%\\Default\\Cache" rmdir /s /q "%DATA_DIR%\\Default\\Cache"',
+          'if exist "%DATA_DIR%\\Default\\Code Cache" rmdir /s /q "%DATA_DIR%\\Default\\Code Cache"',
+          'if exist "%DATA_DIR%\\Default\\Service Worker" rmdir /s /q "%DATA_DIR%\\Default\\Service Worker"',
+          'echo.',
+          'echo [완료] 캐시를 비웠습니다. (일정·API 키 데이터는 유지됩니다)',
+          'pause',
+          'goto MENU',
+          '',
+          ':UNINSTALL',
+          'echo 주의: 이 PC의 ChronoAI 단독 앱 바로가기와 전용 데이터 폴더를 삭제합니다.',
+          'echo (Firebase 동기화를 쓰는 경우 클라우드 데이터는 안전합니다)',
+          'set /p "CONF=정말 제거할까요? (Y/N): "',
+          'if /i not "%CONF%"=="Y" goto MENU',
+          'powershell -NoProfile -Command "Remove-Item -ErrorAction SilentlyContinue ([Environment]::GetFolderPath(\'Desktop\')+\'\\ChronoAI.lnk\'),([Environment]::GetFolderPath(\'Programs\')+\'\\ChronoAI.lnk\')"',
+          'if exist "%DATA_DIR%" rmdir /s /q "%DATA_DIR%"',
+          'echo.',
+          'echo [완료] PC 단독 앱이 깔끔하게 제거되었습니다.',
+          'pause',
+          'exit /b'
+        ];
+        downloadFile('ChronoAI_PC앱_관리.bat', batLines.join('\r\n'), 'text/plain;charset=utf-8');
+        showToast('ChronoAI_PC앱_관리.bat 다운로드 완료! 실행해서 바로가기를 만들어 보세요 💻');
+      }
+
+      function openAppManageModal() { document.getElementById('appManageModal').classList.add('open'); }
+      function closeAppManageModal() { document.getElementById('appManageModal').classList.remove('open'); }
 
       // ---------- Render All & Global Bindings ----------
       function renderAll() {
@@ -6318,8 +6572,24 @@ ${JSON.stringify({ events: compactEvents, todos: compactTodos, ddays: compactDda
       document.getElementById('btnGoApiSettings').onclick = () => setTab('settings');
       document.getElementById('btnExportIcs').onclick = exportIcs;
       document.getElementById('btnQuickBackup').onclick = exportJson;
+      document.getElementById('btnSideAppManage').onclick = openAppManageModal;
       document.getElementById('btnBannerInstall').onclick = triggerInstallPrompt;
       document.getElementById('btnBannerClose').onclick = () => document.getElementById('installBanner').classList.remove('show');
+      document.getElementById('btnApplyUpdate').onclick = () => {
+        if (waitingWorker) {
+          waitingWorker.postMessage('SKIP_WAITING');
+          navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+          setTimeout(() => location.reload(), 600);
+        } else {
+          forceRefreshApp(true);
+        }
+      };
+      document.getElementById('btnCloseUpdateBanner').onclick = () => document.getElementById('updateBanner').classList.remove('show');
+      document.getElementById('closeAppManageModal').onclick = closeAppManageModal;
+      document.getElementById('btnCloseAppManageFoot').onclick = closeAppManageModal;
+      document.getElementById('appManageModal').onclick = (e) => { if (e.target.id === 'appManageModal') closeAppManageModal(); };
+      document.getElementById('btnModalDownloadLauncher').onclick = downloadPcStandaloneLauncher;
+      document.getElementById('btnModalCopyCmd').onclick = copyStandaloneCommand;
 
       document.getElementById('aiForm').onsubmit = (e) => {
         e.preventDefault();

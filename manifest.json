@@ -1,17 +1,13 @@
 {
-  "id": "./",
-  "name": "ChronoAI",
+  "id": "/chronoai/",
+  "name": "ChronoAI 일정관리",
   "short_name": "ChronoAI",
-  "description": "AI 비서와 실시간 PC·모바일 동기화를 지원하는 개인 일정·할 일·D-Day 앱",
+  "description": "AI 비서와 실시간 PC·모바일 동기화를 지원하는 개인 일정·시간표·할 일·D-Day 앱",
   "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "window-controls-overlay",
-    "standalone"
-  ],
   "orientation": "portrait-primary",
-  "background_color": "#F5F7FA",
+  "background_color": "#F4F6FA",
   "theme_color": "#4F46E5",
   "lang": "ko",
   "categories": [
@@ -42,7 +38,7 @@
     {
       "name": "오늘",
       "short_name": "오늘",
-      "url": "/?tab=today",
+      "url": "./?tab=today",
       "icons": [
         {
           "src": "./icon-192.png",
@@ -53,7 +49,7 @@
     {
       "name": "캘린더",
       "short_name": "캘린더",
-      "url": "/?tab=calendar",
+      "url": "./?tab=calendar",
       "icons": [
         {
           "src": "./icon-192.png",
@@ -64,7 +60,7 @@
     {
       "name": "시간표",
       "short_name": "시간표",
-      "url": "/?tab=timetable",
+      "url": "./?tab=timetable",
       "icons": [
         {
           "src": "./icon-192.png",
@@ -75,7 +71,7 @@
     {
       "name": "AI 비서",
       "short_name": "AI 비서",
-      "url": "/?tab=ai",
+      "url": "./?tab=ai",
       "icons": [
         {
           "src": "./icon-192.png",
