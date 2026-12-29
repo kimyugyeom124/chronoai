@@ -6,7 +6,7 @@
   <title>ChronoAI</title>
 
   <!-- PWA Manifest & Icons -->
-  <link rel="manifest" href="./manifest.json?v=11" />
+  <link rel="manifest" href="./manifest.json?v=12" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -824,6 +824,79 @@
     }
 
 
+
+    /* ================= V12 IMPORTANCE & READABILITY CSS ================= */
+    /* Critical / Important Events */
+    .month-ev-chip.imp-critical {
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.32), inset 0 0 0 1.5px rgba(255, 255, 255, 0.45);
+      letter-spacing: -0.02em;
+      z-index: 3;
+    }
+    .month-ev-chip.imp-subtle {
+      opacity: 0.68;
+      font-weight: 500;
+      border: 1px dashed rgba(255, 255, 255, 0.55);
+      filter: saturate(0.65);
+    }
+    .month-ev-chip.is-dday-chip {
+      background: linear-gradient(90deg, #DC2626, #E11D48) !important;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(225, 29, 72, 0.28);
+    }
+
+    .event-row.imp-critical {
+      background: var(--danger-soft);
+      border-color: rgba(220, 38, 38, 0.45);
+      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.08);
+    }
+    .event-row.imp-critical .event-name > span:first-child {
+      font-weight: 800;
+      color: var(--danger);
+    }
+    .event-row.imp-subtle {
+      opacity: 0.72;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+    }
+    .imp-badge-critical {
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 99px;
+      background: #DC2626; color: #fff; flex-shrink: 0;
+    }
+    .imp-badge-subtle {
+      font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 99px;
+      background: var(--surface-2); color: var(--text-3); border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .tg-event.imp-critical {
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35), inset 0 0 0 1.5px rgba(255,255,255,0.5);
+      font-weight: 800;
+      z-index: 7;
+    }
+    .tg-event.imp-subtle {
+      opacity: 0.68;
+      border-style: dashed;
+      filter: saturate(0.65);
+    }
+
+    /* Calendar Filter Toggle Pills */
+    .cal-filter-btn {
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .cal-filter-btn.active {
+      background: var(--primary-soft); color: var(--primary-text); border-color: var(--primary);
+    }
+    .cal-filter-btn.active-danger {
+      background: var(--danger-soft); color: var(--danger); border-color: var(--danger);
+    }
+
+    /* Local Zero-API Badge in AI Chat */
+    .local-badge {
+      font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px;
+      background: var(--primary-soft); color: var(--primary-text);
+    }
+
     /* ================= V9 FEATURES CSS ================= */
     .ev-completed { opacity: 0.52; }
     .ev-completed .event-name span:first-child,
@@ -1160,7 +1233,7 @@
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
           </div>
           <div>
-            <div class="brand-name">ChronoAI <span style="font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--primary-soft);color:var(--primary-text);vertical-align:middle;">v11</span></div>
+            <div class="brand-name">ChronoAI <span style="font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--primary-soft);color:var(--primary-text);vertical-align:middle;">v12</span></div>
             <div class="brand-sub"><span class="sync-dot" id="sideSyncDot"></span><span id="sideSyncText">로컬 모드</span></div>
           </div>
         </div>
@@ -1433,6 +1506,15 @@
         <div class="field" id="evRepeatDowWrap" style="display:none;">
           <label>반복 요일 선택</label>
           <div class="dow-picker" id="evDowPicker"></div>
+        </div>
+        <div class="field">
+          <label>중요도 · 달력 강조 표시</label>
+          <div class="seg-group" style="width:100%;display:grid;grid-template-columns:repeat(3,1fr);" id="evImpGroup">
+            <button type="button" class="seg-btn active" data-setevimp="normal">일반</button>
+            <button type="button" class="seg-btn" data-setevimp="critical">🔥 중요 강조</button>
+            <button type="button" class="seg-btn" data-setevimp="subtle">🌿 루틴·보조</button>
+          </div>
+          <input type="hidden" id="evImportance" value="normal" />
         </div>
         <div class="field">
           <label>개별 강조 색상 (선택 · 비우면 카테고리 기본색)</label>
@@ -2290,6 +2372,7 @@
           category: ev.category || '개인',
           location: ev.location || '',
           customColor: ev.customColor || '',
+          importance: ['critical', 'normal', 'subtle'].includes(ev.importance) ? ev.importance : 'normal',
           completed: !!ev.completed,
           memo: ev.memo || '',
           repeat: ev.repeat && ev.repeat.type ? {
@@ -2335,6 +2418,8 @@
           accent: 'indigo',
           showHolidays: true,
           showCourseTasksInCalendar: true,
+          showDdaysInCalendar: true,
+          hideRoutinesInCalendar: false,
           fastMode: true,
           autoFallback: true,
           notificationsEnabled: false,
@@ -2371,6 +2456,7 @@
       let selectedDate = toDateStr();
       let selectedCategory = '전체';
       let calSearch = '';
+      let calOnlyCritical = false;
       let statsPeriod = 'week';
       let hubCourseId = null;
       let hubActiveTab = 'tasks';
@@ -2401,7 +2487,7 @@
       const defaultGreeting = () => ([{
         role: 'ai',
         isGreeting: true,
-        text: '안녕하세요! ChronoAI 비서입니다.\n"매주 화·목 10시 수업 넣어줘", "오늘 브리핑해 줘"처럼 말하거나, 📷 버튼으로 시간표·공지 캡처 사진을 올려 일정을 자동 등록해 보세요.'
+        text: '안녕하세요! ChronoAI 비서입니다.\n• 제미나이 스킬에서 만든 [일정]/[중요 일정]/[할 일]/[D-Day]/[루틴] 프롬프트를 붙여넣으면 API 오류 없이 0.1초 만에 즉시 일괄 등록됩니다.\n• 일반 자연어 질문이나 📷 사진 캡처 등록도 그대로 사용할 수 있어요.'
       }]);
       let aiMessages = defaultGreeting();
 
@@ -2576,11 +2662,60 @@
             }
           }
         }
+        // Also show D-Day targets on Calendar as high-priority markers
+        if (settings.showDdaysInCalendar !== false && Array.isArray(state.ddays)) {
+          for (const dd of state.ddays) {
+            if (!dd.targetDate || dd.targetDate < rangeStart || dd.targetDate > rangeEnd) continue;
+            const vDd = {
+              id: `dday_${dd.id}`,
+              isDdayEvent: true,
+              ddayId: dd.id,
+              title: `🚩 [D-Day] ${dd.title}`,
+              date: dd.targetDate,
+              endDate: dd.targetDate,
+              allDay: true,
+              startTime: '00:00',
+              endTime: '23:59',
+              category: '기타',
+              customColor: '#DC2626',
+              importance: 'critical',
+              location: '',
+              completed: false,
+              memo: '목표 D-Day',
+              repeat: { type: 'none', daysOfWeek: [], until: '' },
+              instanceDate: dd.targetDate,
+              occurrenceDate: dd.targetDate,
+              spanStart: dd.targetDate,
+              spanEnd: dd.targetDate,
+              isMultiDay: false,
+              isStart: true,
+              isEnd: true,
+              isRecurring: false
+            };
+            if (filterFn && !filterFn(vDd)) continue;
+            result.push(vDd);
+          }
+        }
         return result;
+      }
+
+      function getImportanceRank(ev) {
+        if (ev.completed) return 3;
+        if (ev.importance === 'critical' || ev.isDdayEvent) return 0;
+        if (ev.importance === 'subtle') return 2;
+        return 1;
+      }
+
+      function getEventDisplayColor(ev) {
+        if (ev.customColor) return ev.customColor;
+        if (ev.importance === 'critical') return '#DC2626';
+        return getCatColor(ev.category);
       }
 
       function getEventsForDate(dateStr, filterFn = null) {
         return expandEventsForRange(dateStr, dateStr, filterFn).sort((a, b) => {
+          const ra = getImportanceRank(a), rb = getImportanceRank(b);
+          if (ra !== rb) return ra - rb;
           if (a.allDay !== b.allDay) return a.allDay ? -1 : 1;
           return (a.startTime || '').localeCompare(b.startTime || '');
         });
@@ -2843,6 +2978,8 @@
         if (!ev) return;
         const isRec = ev.repeat && ev.repeat.type !== 'none';
         const items = [
+          { label: ev.importance === 'critical' ? '⭐ 중요 강조 해제' : '🔥 중요 강조 (빨강·최상단)', action: () => { ev.importance = ev.importance === 'critical' ? 'normal' : 'critical'; saveState(); renderAll(); showToast(ev.importance === 'critical' ? '중요 일정으로 강조했습니다 🔥' : '일반 일정으로 변경했습니다'); } },
+          { label: ev.importance === 'subtle' ? '📌 일반 일정으로 복원' : '🌿 루틴·보조(흐리게) 처리', action: () => { ev.importance = ev.importance === 'subtle' ? 'normal' : 'subtle'; saveState(); renderAll(); showToast(ev.importance === 'subtle' ? '루틴·보조 스타일로 변경했습니다' : '일반 일정으로 변경했습니다'); } },
           { label: ev.completed ? '↩ 완료 해제' : '✓ 일정 완료 체크', action: () => { ev.completed = !ev.completed; saveState(); renderAll(); showToast(ev.completed ? '일정을 완료 처리했습니다' : '완료를 해제했습니다'); } },
           { label: '✏️ 일정 수정', action: () => openEventModal(evId) },
           ...(ev.location ? [{ label: '🗺 네이버지도 열기', action: () => openNaverMap(ev.location) }] : []),
@@ -3080,7 +3217,7 @@
         const isMobile = window.innerWidth <= 820;
         const holName = getHolidayName(todayFocusDate);
 
-        const focusEvents = getEventsForDate(todayFocusDate).filter(e => !e.isCourseTask);
+        const focusEvents = getEventsForDate(todayFocusDate).filter(e => !e.isCourseTask && !e.isDdayEvent);
         const activeSem = getActiveSemester();
         const focusDow = focusDt.getDay();
         const todayClasses = [];
@@ -3109,12 +3246,19 @@
         // Upcoming events (next 7 days from focusDate + 1)
         const upStart = addDays(todayFocusDate, 1);
         const upEnd = addDays(todayFocusDate, 7);
-        const upcomingRaw = expandEventsForRange(upStart, upEnd);
-        // Deduplicate multi-day continuations inside upcoming list (show on start or first day in range)
+        const upcomingRaw = expandEventsForRange(upStart, upEnd, (e) => {
+          if (e.importance === 'subtle') return false; // Keep upcoming preview focused on real events & deadlines
+          return true;
+        });
         const seenUp = new Set();
         const upcomingEvents = [];
         upcomingRaw
-          .sort((a, b) => (a.instanceDate + (a.allDay ? '00:00' : a.startTime)).localeCompare(b.instanceDate + (b.allDay ? '00:00' : b.startTime)))
+          .sort((a, b) => {
+            if (a.instanceDate !== b.instanceDate) return a.instanceDate.localeCompare(b.instanceDate);
+            const ra = getImportanceRank(a), rb = getImportanceRank(b);
+            if (ra !== rb) return ra - rb;
+            return (a.allDay ? '00:00' : a.startTime).localeCompare(b.allDay ? '00:00' : b.startTime);
+          })
           .forEach(ev => {
             const k = `${ev.id}_${ev.occurrenceDate}`;
             if (!seenUp.has(k)) { seenUp.add(k); upcomingEvents.push(ev); }
@@ -3263,18 +3407,21 @@
                   <div class="event-list">
                     ${focusEvents.map(ev => {
                       const isLive = isRealToday && !ev.allDay && !ev.completed && ev.startTime <= nowHM && ev.endTime > nowHM;
-                      const col = ev.customColor || getCatColor(ev.category);
+                      const col = getEventDisplayColor(ev);
                       const repTxt = repeatSummaryText(ev.repeat);
                       const spanTxt = ev.isMultiDay ? `${ev.spanStart.slice(5)}~${ev.spanEnd.slice(5)}` : '';
-                      const isVirtual = !!ev.isLunarEvent || !!ev.isCourseTask;
+                      const isVirtual = !!ev.isLunarEvent || !!ev.isCourseTask || !!ev.isDdayEvent;
+                      const impCls = ev.importance === 'critical' ? 'imp-critical' : ev.importance === 'subtle' ? 'imp-subtle' : '';
                       return `
-                        <div class="event-row ${isLive ? 'ongoing' : ''} ${ev.completed ? 'ev-completed' : ''}" data-editev="${ev.id}">
+                        <div class="event-row ${isLive ? 'ongoing' : ''} ${impCls} ${ev.completed ? 'ev-completed' : ''}" data-editev="${ev.id}">
                           ${!isVirtual ? `<button class="ev-check-mini ${ev.completed ? 'checked' : ''}" data-toggleevdone="${ev.id}" title="일정 완료 체크">${ev.completed ? '✓' : ''}</button>` : ''}
                           <div class="event-time">${ev.allDay ? '<span style="color:var(--primary);">종일</span>' : `${ev.startTime}<br/><span style="opacity:0.65;font-weight:500;">${ev.endTime}</span>`}</div>
                           <div class="event-bar" style="background:${col};"></div>
                           <div class="event-info">
                             <div class="event-name">
-                              <span>${esc(ev.title)}</span>
+                              <span>${ev.importance === 'critical' ? '★ ' : ''}${esc(ev.title)}</span>
+                              ${ev.importance === 'critical' ? '<span class="imp-badge-critical">중요</span>' : ''}
+                              ${ev.importance === 'subtle' ? '<span class="imp-badge-subtle">루틴</span>' : ''}
                               ${isLive ? '<span class="live-pill">진행 중</span>' : ''}
                               ${ev.location ? `<a class="loc-map-link" href="${getNaverMapUrl(ev.location)}" target="_blank" rel="noopener" data-navermap="1" title="네이버지도에서 보기">📍 ${esc(ev.location)} ↗</a>` : ''}
                               ${repTxt ? `<span class="meta-tag">🔁 ${esc(repTxt)}</span>` : ''}
@@ -3303,13 +3450,15 @@
                       const d = parseDate(ev.instanceDate);
                       const dDiff = diffDays(ev.instanceDate, realToday);
                       const dayTag = dDiff === 1 ? '내일' : dDiff === 2 ? '모레' : `${d.getMonth()+1}/${d.getDate()}(${weekdays[d.getDay()]})`;
+                      const upImpCls = ev.importance === 'critical' ? 'imp-critical' : '';
                       return `
-                        <div class="event-row" data-editev="${ev.id}">
+                        <div class="event-row ${upImpCls}" data-editev="${ev.id}">
                           <div class="event-time" style="width:66px;">${dayTag}<br/><span style="opacity:0.65;font-weight:500;">${ev.allDay ? '종일' : ev.startTime}</span></div>
-                          <div class="event-bar" style="background:${ev.customColor || getCatColor(ev.category)};"></div>
+                          <div class="event-bar" style="background:${getEventDisplayColor(ev)};"></div>
                           <div class="event-info">
                             <div class="event-name">
-                              <span>${esc(ev.title)}</span>
+                              <span>${ev.importance === 'critical' && !ev.isDdayEvent ? '★ ' : ''}${esc(ev.title)}</span>
+                              ${ev.importance === 'critical' && !ev.isDdayEvent ? '<span class="imp-badge-critical">중요</span>' : ''}
                               ${ev.isMultiDay ? `<span class="meta-tag">${ev.spanStart.slice(5)}~${ev.spanEnd.slice(5)}</span>` : ''}
                               ${ev.isRecurring ? `<span class="meta-tag">🔁</span>` : ''}
                             </div>
@@ -3689,7 +3838,10 @@
 
         const filterFn = (e) => {
           if (selectedCategory !== '전체' && e.category !== selectedCategory) return false;
-          if (calSearch && !(e.title.toLowerCase().includes(calSearch.toLowerCase()) || (e.memo || '').toLowerCase().includes(calSearch.toLowerCase()))) return false;
+          if (calOnlyCritical && !(e.importance === 'critical' || e.isDdayEvent)) return false;
+          const isRoutineLike = (e.importance === 'subtle') || (e.repeat && e.repeat.type !== 'none' && e.importance !== 'critical');
+          if (settings.hideRoutinesInCalendar && isRoutineLike) return false;
+          if (calSearch && !(e.title.toLowerCase().includes(calSearch.toLowerCase()) || (e.memo || '').toLowerCase().includes(calSearch.toLowerCase()) || (e.location || '').toLowerCase().includes(calSearch.toLowerCase()))) return false;
           return true;
         };
 
@@ -3725,12 +3877,14 @@
             cells += `<div class="month-cell other" data-jumpdate="${pds}" title="${prevY}년 ${prevM}월 ${pd}일로 이동"><div class="month-cell-top"><span class="month-num">${pd}</span></div></div>`;
           }
 
-          const maxChips = isMobile ? 2 : 3;
+          const maxChips = isMobile ? 3 : 4;
           for (let d = 1; d <= daysInMonth; d++) {
             const ds = `${y}-${pad2(m + 1)}-${pad2(d)}`;
             const dow = parseDate(ds).getDay();
             const hol = getHolidayName(ds);
             const dayEvs = (byDate[ds] || []).sort((a, b) => {
+              const ra = getImportanceRank(a), rb = getImportanceRank(b);
+              if (ra !== rb) return ra - rb;
               if (a.isMultiDay !== b.isMultiDay) return a.isMultiDay ? -1 : 1;
               if (a.allDay !== b.allDay) return a.allDay ? -1 : 1;
               return (a.startTime || '').localeCompare(b.startTime || '');
@@ -3745,15 +3899,17 @@
                 ${dayEvs.slice(0, maxChips).map(ev => {
                   const spanCls = ev.isMultiDay ? (ev.isStart ? 'span-start' : ev.isEnd ? 'span-end' : 'span-mid') : '';
                   const showTitle = !ev.isMultiDay || ev.isStart || dow === 0;
-                  const canResize = ev.isEnd && !ev.isRecurring;
+                  const canResize = ev.isEnd && !ev.isRecurring && !ev.isDdayEvent && !ev.isLunarEvent && !ev.isCourseTask;
+                  const impCls = ev.isDdayEvent ? 'imp-critical is-dday-chip' : ev.importance === 'critical' ? 'imp-critical' : ev.importance === 'subtle' ? 'imp-subtle' : '';
+                  const starPfx = (ev.importance === 'critical' && !ev.isDdayEvent && !ev.completed) ? '★ ' : '';
                   return `
-                    <div class="month-ev-chip ${spanCls} ${ev.completed ? 'ev-completed' : ''}"
+                    <div class="month-ev-chip ${spanCls} ${impCls} ${ev.completed ? 'ev-completed' : ''}"
                          data-editev="${ev.id}"
                          data-evocc="${ev.occurrenceDate}"
                          data-evdate="${ds}"
                          data-evrec="${ev.isRecurring ? '1' : '0'}"
-                         style="background:${ev.customColor || getCatColor(ev.category)};">
-                      <span style="overflow:hidden;text-overflow:ellipsis;">${showTitle ? `${ev.completed ? '✓ ' : ''}${!isMobile && !ev.allDay ? ev.startTime + ' ' : ''}${ev.isRecurring ? '🔁' : ''}${esc(ev.title)}` : '&nbsp;'}</span>
+                         style="background:${getEventDisplayColor(ev)};">
+                      <span style="overflow:hidden;text-overflow:ellipsis;">${showTitle ? `${ev.completed ? '✓ ' : ''}${starPfx}${!isMobile && !ev.allDay ? ev.startTime + ' ' : ''}${ev.isRecurring && ev.importance !== 'subtle' ? '🔁' : ''}${esc(ev.title)}` : '&nbsp;'}</span>
                       ${canResize ? `<span class="ev-resize-r" data-resizeev="${ev.id}" title="끝부분을 끌어 기간 늘리기"></span>` : ''}
                     </div>
                   `;
@@ -3785,7 +3941,7 @@
               ${selEvs.length ? `
                 <div class="event-list">
                   ${selEvs.map(ev => `
-                    <div class="event-row ${ev.completed ? 'ev-completed' : ''}" data-editev="${ev.id}">
+                    <div class="event-row ${ev.importance==='critical'?'imp-critical':ev.importance==='subtle'?'imp-subtle':''} ${ev.completed ? 'ev-completed' : ''}" data-editev="${ev.id}">
                       ${(!ev.isLunarEvent && !ev.isCourseTask) ? `<button class="ev-check-mini ${ev.completed ? 'checked' : ''}" data-toggleevdone="${ev.id}">${ev.completed ? '✓' : ''}</button>` : ''}
                       <div class="event-time">${ev.allDay ? '종일' : `${ev.startTime}<br/><span style="opacity:0.65;font-weight:500;">${ev.endTime}</span>`}</div>
                       <div class="event-bar" style="background:${ev.customColor || getCatColor(ev.category)};"></div>
@@ -3857,12 +4013,12 @@
               const leftPct = p.col * widthPct;
               const ev = p.ev;
               return `
-                <div class="tg-event ${ev.completed ? 'ev-completed' : ''}"
+                <div class="tg-event ${ev.importance==='critical'?'imp-critical':ev.importance==='subtle'?'imp-subtle':''} ${ev.completed ? 'ev-completed' : ''}"
                      data-tgev="${ev.id}"
                      data-evocc="${ev.occurrenceDate}"
                      data-evdate="${ds}"
                      data-evrec="${ev.isRecurring ? '1' : '0'}"
-                     style="top:${top}px;height:${height}px;left:calc(${leftPct}% + 2px);width:calc(${widthPct}% - 4px);background:${ev.customColor || getCatColor(ev.category)};">
+                     style="top:${top}px;height:${height}px;left:calc(${leftPct}% + 2px);width:calc(${widthPct}% - 4px);background:${getEventDisplayColor(ev)};">
                   <div class="tg-event-title">${ev.isRecurring ? '🔁 ' : ''}${esc(ev.title)}</div>
                   <div class="tg-event-time">${ev.startTime}~${ev.endTime}</div>
                   <div class="tg-resize-b" data-tgresize="${ev.id}" title="아래 끝을 끌어 시간 조절"></div>
@@ -3978,8 +4134,10 @@
                 <button class="cal-title-btn" id="calJumpBtn" title="연·월 빠른 이동">${headerLabel} <span style="font-size:11px;opacity:0.7;">▾</span></button>
                 <button class="btn btn-soft btn-sm" id="calNext">›</button>
               </div>
-              <div style="display:flex;align-items:center;gap:5px;">
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                 <button class="btn btn-soft btn-sm" id="calToday">오늘</button>
+                <button class="cal-filter-btn ${settings.hideRoutinesInCalendar ? 'active' : ''}" id="btnToggleHideRoutines" title="반복·루틴 일정을 달력에서 숨겨 깔끔하게 보기">${settings.hideRoutinesInCalendar ? '🔁 루틴 숨김 중' : '🔁 루틴 숨기기'}</button>
+                <button class="cal-filter-btn ${calOnlyCritical ? 'active-danger' : ''}" id="btnToggleOnlyCritical" title="중요 강조 일정과 D-Day만 모아보기">🔥 중요만</button>
                 <button class="btn btn-soft btn-sm" id="btnCalLunar" title="음력 생일·기념일">🌙 음력</button>
                 <button class="btn btn-soft btn-sm" id="btnCalTemplates" title="자주 쓰는 템플릿">⚡</button>
               </div>
@@ -4014,6 +4172,17 @@
           calCursor = new Date(); selectedDate = today; renderCalendarView(root);
         };
         document.getElementById('calJumpBtn').onclick = () => openYmJumpModal();
+        document.getElementById('btnToggleHideRoutines').onclick = () => {
+          settings.hideRoutinesInCalendar = !settings.hideRoutinesInCalendar;
+          saveSettings();
+          renderCalendarView(root);
+          showToast(settings.hideRoutinesInCalendar ? '달력에서 반복·루틴 일정을 숨겼습니다' : '달력에 모든 반복·루틴을 다시 표시합니다');
+        };
+        document.getElementById('btnToggleOnlyCritical').onclick = () => {
+          calOnlyCritical = !calOnlyCritical;
+          renderCalendarView(root);
+          showToast(calOnlyCritical ? '중요 일정과 D-Day만 표시합니다 🔥' : '전체 일정을 표시합니다');
+        };
         document.getElementById('btnCalLunar').onclick = () => openLunarModal();
         document.getElementById('btnCalTemplates').onclick = () => openTemplateModal(selectedDate);
         root.querySelectorAll('[data-toggleevdone]').forEach(btn => {
@@ -5137,7 +5306,7 @@
                 <span class="status-pill ${isStandalone ? 'ok' : ''}">${isStandalone ? '✓ 단독 앱 실행 중' : '웹 브라우저 모드'}</span>
               </div>
               <div class="app-info-box">
-                <div><strong>배포 환경:</strong> ${esc(hostLabel)} · <strong>버전:</strong> v11 (GitHub 앱 분리 최적화)</div>
+                <div><strong>배포 환경:</strong> ${esc(hostLabel)} · <strong>버전:</strong> v12 (로컬 파서 · 중요 강조 · 가독성)</div>
                 <div style="word-break:break-all;"><strong>앱 주소:</strong> ${esc(appUrlDisplay)}</div>
                 <div><strong>저장 데이터:</strong> 일정 ${state.events.length} · 할 일 ${state.todos.length} · 메모 ${(state.notes||[]).length} · 약 ${storageKb} KB</div>
               </div>
@@ -5160,7 +5329,7 @@
             <section class="card">
               <div class="card-head">
                 <div class="card-title">🎨 테마 · 포인트 컬러 · 표시 옵션</div>
-                <span class="status-pill ${isStandalone ? 'ok' : ''}">${isStandalone ? 'PWA v11 (GitHub 앱)' : 'PWA v11 (GitHub)'}</span>
+                <span class="status-pill ${isStandalone ? 'ok' : ''}">${isStandalone ? 'PWA v12 (GitHub 앱)' : 'PWA v12 (GitHub)'}</span>
               </div>
               <div class="field">
                 <label>화면 모드</label>
@@ -5193,6 +5362,13 @@
                   <div class="hint">시간표에 등록한 과목별 과제와 시험 마감일을 캘린더에 함께 보여줍니다.</div>
                 </div>
                 <input type="checkbox" id="chkShowCourseTasks" ${settings.showCourseTasksInCalendar!==false?'checked':''} style="width:20px;height:20px;cursor:pointer;" />
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <div style="font-weight:700;font-size:13.5px;">🚩 D-Day 목표일 캘린더에 강조 표시</div>
+                  <div class="hint">등록한 D-Day를 달력 해당 날짜 맨 위에 빨간 배지로 함께 표시합니다.</div>
+                </div>
+                <input type="checkbox" id="chkShowDdaysCal" ${settings.showDdaysInCalendar!==false?'checked':''} style="width:20px;height:20px;cursor:pointer;" />
               </div>
               <div class="toggle-row">
                 <div>
@@ -5391,6 +5567,9 @@
         };
         document.getElementById('chkShowCourseTasks').onchange = (e) => {
           settings.showCourseTasksInCalendar = e.target.checked; saveSettings(); renderAll();
+        };
+        document.getElementById('chkShowDdaysCal').onchange = (e) => {
+          settings.showDdaysInCalendar = e.target.checked; saveSettings(); renderAll();
         };
         document.getElementById('btnReqNotif').onclick = async () => {
           if (!('Notification' in window)) { showToast('이 브라우저는 시스템 알림을 지원하지 않습니다'); return; }
@@ -5629,6 +5808,10 @@
           openLunarModal();
           return;
         }
+        if (id && String(id).startsWith('dday_')) {
+          openDdayModal(id.slice(5));
+          return;
+        }
         const modal = document.getElementById('eventModal');
         const ev = id ? state.events.find(e => e.id === id) : null;
         const cats = getCategories();
@@ -5657,6 +5840,7 @@
         renderDowPicker();
         document.getElementById('evLocation').value = ev ? (ev.location || '') : '';
         document.getElementById('evCompleted').checked = ev ? !!ev.completed : false;
+        setEvImportanceUI(ev ? (ev.importance || 'normal') : 'normal');
         renderEvColorSwatches(ev ? (ev.customColor || '') : '');
         renderEvModalTplStrip();
         document.getElementById('evMemo').value = ev ? (ev.memo || '') : '';
@@ -5690,6 +5874,7 @@
           category: document.getElementById('evCat').value,
           location: document.getElementById('evLocation').value.trim(),
           customColor: document.getElementById('evCustomColor').value || '',
+          importance: document.getElementById('evImportance').value || 'normal',
           completed: document.getElementById('evCompleted').checked,
           reminder: document.getElementById('evReminder').value,
           repeat: {
@@ -5848,6 +6033,7 @@
             <div>${esc(m.text)}</div>
             ${(m.actionLabels && m.actionLabels.length) || m.fallbackModel ? `
               <div class="msg-actions">
+                ${m.isLocalParsed ? `<span class="local-badge">⚡ API 없이 로컬 즉시 등록</span>` : ''}
                 ${m.fallbackModel ? `<span class="fallback-badge">자동 우회: ${esc(m.fallbackModel.replace(/^gemini-/, ''))}</span>` : ''}
                 ${(m.actionLabels || []).map(l => `<span class="action-badge">${esc(l)}</span>`).join('')}
                 ${m.prevSnapshot && !m.undone ? `<button class="undo-btn" data-undo="${idx}">↩ 되돌리기</button>` : ''}
@@ -5929,10 +6115,282 @@
         }
       }
 
+
+      // ---------- V12 LOCAL ZERO-ERROR SKILL PROMPT PARSER (Works WITHOUT API calls / 0% failure!) ----------
+      const COLOR_NAME_MAP = {
+        '빨강': '#DC2626', '빨간색': '#DC2626', '레드': '#DC2626',
+        '주황': '#EA580C', '주황색': '#EA580C', '오렌지': '#EA580C',
+        '노랑': '#CA8A04', '노란색': '#CA8A04', '골드': '#CA8A04',
+        '초록': '#059669', '초록색': '#059669', '그린': '#059669',
+        '청록': '#0891B2', '민트': '#0891B2',
+        '파랑': '#2563EB', '파란색': '#2563EB', '블루': '#2563EB',
+        '보라': '#7C3AED', '보라색': '#7C3AED', '퍼플': '#7C3AED',
+        '핑크': '#DB2777', '분홍': '#DB2777', '로즈': '#E11D48'
+      };
+
+      function parseReminderStr(s = '') {
+        const t = s.trim();
+        if (!t || t === '없음') return '';
+        if (/정각|0분/.test(t)) return '0';
+        if (/1시간|60분/.test(t)) return '60';
+        if (/30분/.test(t)) return '30';
+        if (/10분/.test(t)) return '10';
+        const m = t.match(/(\d+)/);
+        return m ? m[1] : '';
+      }
+
+      function tryExecuteLocalSkillPrompt(rawText) {
+        const text = String(rawText || '').trim();
+        // Trigger ONLY when text contains structured ChronoAI skill bracket tags
+        const tagPattern = /\[(중요\s*일정|중요\s*기간\s*일정|일정|기간\s*일정|반복\s*일정|할\s*일|D-Day|디데이|루틴|데일리\s*루틴|수업\s*과제|수업\s*시험|수업\s*발표|수업\s*팀플|수업\s*메모|음력)\]/gi;
+        const matches = [...text.matchAll(tagPattern)];
+        if (matches.length === 0) return null;
+
+        // Slice text into individual item chunks even if pasted on ONE single line ("1. [일정] ... 2. [할 일] ...")
+        const chunks = [];
+        for (let i = 0; i < matches.length; i++) {
+          const startIdx = matches[i].index;
+          let endIdx = (i + 1 < matches.length) ? matches[i + 1].index : text.length;
+          // Trim trailing item numbering belonging to next item (e.g., " 2. " or "\n10. " or "- ")
+          let rawChunk = text.slice(startIdx, endIdx).trim();
+          rawChunk = rawChunk.replace(/(?:\s+|\n+)(?:\d{1,3}\.|[-•*])\s*$/, '').trim();
+          chunks.push({ tag: matches[i][1].replace(/\s+/g, ''), body: rawChunk.slice(matches[i][0].length).trim() });
+        }
+
+        const prevSnapshot = JSON.stringify(state);
+        const today = toDateStr();
+        const catNames = getCategories().map(c => c.name);
+        const validCats = new Set(catNames);
+        const fallbackCat = catNames[0] || '개인';
+        const dowCharMap = { '일': 0, '월': 1, '화': 2, '수': 3, '목': 4, '금': 5, '토': 6 };
+
+        const existingEvKeys = new Set(state.events.map(e => `${e.title}|${e.date}|${e.endDate}|${e.allDay?'1':'0'}|${e.startTime}`));
+        const existingTodoKeys = new Set(state.todos.map(t => `${t.title}|${t.date}`));
+        const existingDdayKeys = new Set(state.ddays.map(d => `${d.title}|${d.targetDate}`));
+        const existingRoutineTitles = new Set((state.routines || []).map(r => r.title));
+
+        const actionLabels = [];
+        let skippedDup = 0;
+
+        for (const ch of chunks) {
+          const segs = ch.body.split('|').map(s => s.trim()).filter(Boolean);
+          const head = segs[0] || '';
+          const meta = {};
+          const flags = [];
+          for (let sIdx = 1; sIdx < segs.length; sIdx++) {
+            const seg = segs[sIdx];
+            const colonIdx = seg.indexOf(':');
+            if (colonIdx > 0 && colonIdx <= 12) {
+              const k = seg.slice(0, colonIdx).trim();
+              const v = seg.slice(colonIdx + 1).trim();
+              meta[k] = v;
+            } else {
+              flags.push(seg);
+            }
+          }
+          // Also check if head itself contains "제목:" or "과목:"
+          if (head.includes(':')) {
+            const cIdx = head.indexOf(':');
+            const hk = head.slice(0, cIdx).trim();
+            const hv = head.slice(cIdx + 1).trim();
+            if (['제목', '과목', '마감', '날짜', '이름'].includes(hk) && !meta[hk]) meta[hk] = hv;
+          }
+
+          const title = meta['제목'] || meta['이름'] || head.replace(/^\d{4}-\d{2}-\d{2}[^\s]*/g, '').trim() || '새 항목';
+          const catRaw = meta['카테고리'] || '';
+          const category = validCats.has(catRaw) ? catRaw : (catNames.find(n => catRaw && n.includes(catRaw)) || fallbackCat);
+          const location = meta['장소'] || '';
+          const memo = meta['메모'] || '';
+          const reminder = parseReminderStr(meta['알림'] || '');
+
+          // Importance & Color detection
+          const flagAll = flags.join(' ');
+          let importance = 'normal';
+          if (ch.tag.startsWith('중요') || /중요\s*강조|강조|핵심|필수/.test(flagAll) || /중요|강조|critical|high/i.test(meta['중요도'] || '') || /중요|강조/.test(meta['표시'] || '')) {
+            importance = 'critical';
+          } else if (flagAll.includes('중요') && ch.tag !== 'D-Day' && ch.tag !== '디데이') {
+            importance = 'critical';
+          } else if (/루틴|보조|흐리게|subtle/i.test(meta['중요도'] || '') || /루틴|보조|흐리게/.test(flagAll)) {
+            importance = 'subtle';
+          }
+
+          let customColor = '';
+          const colRaw = (meta['색상'] || meta['강조색'] || '').trim();
+          if (/^#[0-9a-fA-F]{6}$/.test(colRaw)) customColor = colRaw;
+          else if (COLOR_NAME_MAP[colRaw]) customColor = COLOR_NAME_MAP[colRaw];
+
+          const allDates = [...head.matchAll(/(\d{4}-\d{2}-\d{2})/g)].map(m => m[1]);
+          const timeRange = head.match(/(\d{1,2}:\d{2})\s*[~-]\s*(\d{1,2}:\d{2})/);
+          const singleTime = !timeRange ? head.match(/(\d{1,2}:\d{2})/) : null;
+
+          const normHM = (hm) => {
+            const [h, m] = hm.split(':').map(Number);
+            return `${pad2(h)}:${pad2(m)}`;
+          };
+
+          const baseTag = ch.tag.replace(/^중요/, '');
+
+          if (baseTag === '일정' || baseTag === '기간일정' || baseTag === '반복일정') {
+            const startD = allDates[0] || today;
+            let endD = startD;
+            let repeat = { type: 'none', daysOfWeek: [], until: '' };
+
+            if (baseTag === '기간일정') {
+              endD = (allDates[1] && allDates[1] >= startD) ? allDates[1] : startD;
+            } else if (baseTag === '반복일정') {
+              if (allDates[1] && allDates[1] >= startD) repeat.until = allDates[1];
+              if (/매일/.test(head)) repeat.type = 'daily';
+              else if (/매월/.test(head)) repeat.type = 'monthly';
+              else if (/매년/.test(head)) repeat.type = 'yearly';
+              else {
+                repeat.type = 'weekly';
+                const dowPart = head.match(/매주\s*([일월화수목금토,\s·]+)/);
+                if (dowPart) {
+                  const foundDows = [...new Set([...dowPart[1].matchAll(/[일월화수목금토]/g)].map(m => dowCharMap[m[0]]))].sort((a, b) => a - b);
+                  if (foundDows.length) repeat.daysOfWeek = foundDows;
+                }
+                if (!repeat.daysOfWeek.length) repeat.daysOfWeek = [parseDate(startD).getDay()];
+              }
+              // Auto-style repetitive study routines as subtle unless explicitly marked critical
+              if (importance === 'normal' && /루틴|공부|복습|보충/.test(title)) {
+                importance = 'subtle';
+              }
+            }
+
+            let allDay = /종일/.test(head) || endD > startD || (!timeRange && !singleTime);
+            let startTime = '09:00', endTime = '10:00';
+            if (timeRange) {
+              allDay = false;
+              startTime = normHM(timeRange[1]);
+              endTime = normHM(timeRange[2]);
+            } else if (singleTime) {
+              allDay = false;
+              startTime = normHM(singleTime[1]);
+              endTime = minToTime(Math.min(23 * 60 + 59, timeToMin(startTime) + 60));
+            }
+
+            const key = `${title}|${startD}|${endD}|${allDay?'1':'0'}|${startTime}`;
+            if (existingEvKeys.has(key)) { skippedDup++; continue; }
+            existingEvKeys.add(key);
+
+            state.events.push(normalizeEvent({
+              id: uid(), title, date: startD, endDate: endD, allDay,
+              startTime, endTime, category, location, customColor, importance,
+              completed: false, memo, reminder, repeat, exDates: []
+            }));
+            actionLabels.push(`${importance === 'critical' ? '🔥 중요 ' : baseTag === '반복일정' ? '🔁 ' : ''}일정: ${title}`);
+          } else if (baseTag === '할일') {
+            const dueD = allDates[0] || today;
+            const prioRaw = meta['우선순위'] || flagAll;
+            const priority = /높음|긴급|high|중요/i.test(prioRaw) ? 'high' : /낮음|low/i.test(prioRaw) ? 'low' : 'medium';
+            const fullTitle = memo ? `${title} (${memo})` : title;
+            const key = `${title}|${dueD}`;
+            if (existingTodoKeys.has(key)) { skippedDup++; continue; }
+            existingTodoKeys.add(key);
+            state.todos.push(normalizeTodo({
+              id: uid(), title, date: dueD, priority, completed: false,
+              subtasks: memo ? [{ id: uid(), title: memo, done: false }] : []
+            }));
+            actionLabels.push(`✅ 할 일: ${title}`);
+          } else if (baseTag === 'D-Day' || baseTag === '디데이') {
+            const targetD = allDates[0] || today;
+            const pinned = /고정|중요/.test(flagAll) || !flags.includes('고정 안 함');
+            const key = `${title}|${targetD}`;
+            if (existingDdayKeys.has(key)) { skippedDup++; continue; }
+            existingDdayKeys.add(key);
+            state.ddays.push({ id: uid(), title, startDate: today, targetDate: targetD, pinned });
+            actionLabels.push(`🚩 D-Day: ${title} (${targetD})`);
+          } else if (baseTag === '루틴' || baseTag === '데일리루틴') {
+            const rTitle = memo ? `${title} — ${memo}` : title;
+            if (existingRoutineTitles.has(rTitle) || existingRoutineTitles.has(title)) { skippedDup++; continue; }
+            existingRoutineTitles.add(title);
+            state.routines = state.routines || [];
+            state.routines.push({ id: uid(), title, completedDates: [] });
+            actionLabels.push(`🔥 데일리 루틴: ${title}`);
+          } else if (['수업과제', '수업시험', '수업발표', '수업팀플'].includes(baseTag)) {
+            const sem = getActiveSemester();
+            const cName = meta['과목'] || '';
+            const c = sem.courses.find(x => cName && x.name.includes(cName)) || sem.courses[0];
+            if (c) {
+              const tType = baseTag.replace('수업', '');
+              const duePart = meta['마감'] || head;
+              const dM = duePart.match(/(\d{4}-\d{2}-\d{2})/);
+              const tM = duePart.match(/(\d{1,2}:\d{2})/);
+              c.tasks = c.tasks || [];
+              c.tasks.push({
+                id: uid(), title, type: ['과제', '시험', '발표', '팀플'].includes(tType) ? tType : '과제',
+                dueDate: dM ? dM[1] : addDays(today, 3), dueTime: tM ? normHM(tM[1]) : '23:59',
+                completed: false, syncToCalendar: true
+              });
+              actionLabels.push(`🎓 [${c.name}] ${tType}: ${title}`);
+            }
+          } else if (baseTag === '수업메모') {
+            const sem = getActiveSemester();
+            const cName = meta['과목'] || '';
+            const c = sem.courses.find(x => cName && x.name.includes(cName)) || sem.courses[0];
+            if (c) {
+              c.notes = c.notes || [];
+              c.notes.unshift({ id: uid(), date: allDates[0] || today, text: memo || title });
+              actionLabels.push(`📝 [${c.name}] 메모 추가`);
+            }
+          } else if (baseTag === '음력') {
+            const md = head.match(/(\d{1,2})\s*[월.\/-]\s*(\d{1,2})/);
+            if (md) {
+              state.lunarEvents = state.lunarEvents || [];
+              state.lunarEvents.push({
+                id: uid(), title,
+                lunarMonth: Math.max(1, Math.min(12, Number(md[1]))),
+                lunarDay: Math.max(1, Math.min(30, Number(md[2]))),
+                isLeap: /윤/.test(head), color: '#EC4899', memo
+              });
+              actionLabels.push(`🌙 음력: ${title}`);
+            }
+          }
+        }
+
+        if (actionLabels.length === 0 && skippedDup === 0) return null;
+        if (actionLabels.length > 0) { saveState(); renderAll(); }
+        return { actionLabels, skippedDup, prevSnapshot };
+      }
+
+      function setEvImportanceUI(val) {
+        const v = ['critical', 'normal', 'subtle'].includes(val) ? val : 'normal';
+        document.getElementById('evImportance').value = v;
+        document.querySelectorAll('#evImpGroup [data-setevimp]').forEach(b => {
+          b.classList.toggle('active', b.dataset.setevimp === v);
+        });
+      }
+      document.querySelectorAll('#evImpGroup [data-setevimp]').forEach(b => {
+        b.onclick = () => setEvImportanceUI(b.dataset.setevimp);
+      });
+
       async function sendAiPrompt(userText, attachedImg = null) {
         const imgObj = attachedImg || pendingImage;
         const promptText = (userText || '').trim() || (imgObj ? '이 사진(시간표·공지문 등)에서 날짜와 시간을 읽어 일정이나 할 일, D-Day를 모두 추출해 등록해 줘.' : '');
         if (!promptText && !imgObj) return;
+
+        // V12: Try zero-error local structured parser FIRST when no image is attached!
+        if (!imgObj) {
+          const localRes = tryExecuteLocalSkillPrompt(promptText);
+          if (localRes) {
+            aiMessages.push({ role: 'user', text: promptText });
+            const dupNote = localRes.skippedDup > 0 ? ` (중복 ${localRes.skippedDup}건 건너뜀)` : '';
+            const replyText = localRes.actionLabels.length > 0
+              ? `총 ${localRes.actionLabels.length}건의 항목을 외부 AI 서버 없이 로컬에서 즉시 등록했습니다!${dupNote}\n(잘못 들어간 경우 아래 '↩ 되돌리기'로 한 번에 취소할 수 있어요.)`
+              : `입력하신 항목은 이미 모두 등록되어 있습니다.${dupNote}`;
+            aiMessages.push({
+              role: 'ai',
+              isLocalParsed: true,
+              text: replyText,
+              actionLabels: localRes.actionLabels,
+              prevSnapshot: localRes.actionLabels.length ? localRes.prevSnapshot : null,
+              undone: false
+            });
+            renderAiMessages();
+            showToast(`⚡ ${localRes.actionLabels.length}건 로컬 즉시 등록 완료!`);
+            return;
+          }
+        }
 
         if (!settings.apiKey) {
           showToast('먼저 설정에서 API 키를 입력해 주세요');
@@ -6003,7 +6461,8 @@ ${JSON.stringify({ events: compactEvents, todos: compactTodos, ddays: compactDda
   "reply": "간결하고 친절한 한국어 답변",
   "actions": [
     // 일반 일정·할일·D-Day:
-    // {"type":"add_event","title":"...","date":"YYYY-MM-DD","endDate":"YYYY-MM-DD","allDay":false,"startTime":"HH:MM","endTime":"HH:MM","category":"...","location":"장소(선택)","memo":"","reminder":"10","repeat":{"type":"none|daily|weekly|monthly|yearly","daysOfWeek":[1,3,5],"until":""}}
+    // {"type":"add_event","title":"...","date":"YYYY-MM-DD","endDate":"YYYY-MM-DD","allDay":false,"startTime":"HH:MM","endTime":"HH:MM","category":"...","importance":"normal|critical|subtle","customColor":"","location":"장소(선택)","memo":"","reminder":"10","repeat":{"type":"none|daily|weekly|monthly|yearly","daysOfWeek":[1,3,5],"until":""}}
+    // {"type":"add_routine","title":"매일/평일 반복 습관 이름"}
     // {"type":"add_lunar","title":"음력 생일/기념일","lunarMonth":3,"lunarDay":15,"isLeap":false,"memo":""}
     // {"type":"update_event","id":"...","title":"...","date":"YYYY-MM-DD","endDate":"YYYY-MM-DD","allDay":false,"startTime":"HH:MM","endTime":"HH:MM","category":"...","memo":"..."}
     // {"type":"delete_event","id":"..."}
@@ -6091,6 +6550,8 @@ ${JSON.stringify({ events: compactEvents, todos: compactTodos, ddays: compactDda
                   allDay: !!act.allDay || endD > startD,
                   startTime: act.startTime || '09:00', endTime: act.endTime || '10:00',
                   category: validCats.has(act.category) ? act.category : fallbackCat,
+                  importance: ['critical', 'normal', 'subtle'].includes(act.importance) ? act.importance : 'normal',
+                  customColor: act.customColor || '',
                   location: act.location || '',
                   memo: act.memo || '', reminder: act.reminder !== undefined ? String(act.reminder) : '',
                   repeat: rep, exDates: []
@@ -6107,6 +6568,8 @@ ${JSON.stringify({ events: compactEvents, todos: compactTodos, ddays: compactDda
                   if (act.endTime) ev.endTime = act.endTime;
                   if (act.category && validCats.has(act.category)) ev.category = act.category;
                   if (act.location !== undefined) ev.location = act.location;
+                  if (['critical', 'normal', 'subtle'].includes(act.importance)) ev.importance = act.importance;
+                  if (act.customColor !== undefined) ev.customColor = act.customColor;
                   if (act.completed !== undefined) ev.completed = !!act.completed;
                   if (act.memo !== undefined) ev.memo = act.memo;
                   if (act.repeat && act.repeat.type) ev.repeat = act.repeat;
@@ -6186,6 +6649,12 @@ ${JSON.stringify({ events: compactEvents, todos: compactTodos, ddays: compactDda
                   isLeap: !!act.isLeap, color: '#EC4899', memo: act.memo || ''
                 });
                 actionLabels.push(`음력 등록: ${act.title} (음 ${act.lunarMonth}.${act.lunarDay})`);
+              } else if (act.type === 'add_routine' && act.title) {
+                state.routines = state.routines || [];
+                if (!state.routines.some(r => r.title === act.title)) {
+                  state.routines.push({ id: uid(), title: act.title, completedDates: [] });
+                  actionLabels.push(`루틴 추가: ${act.title}`);
+                }
               }
             }
             if (actionLabels.length > 0) { saveState(); renderAll(); }
@@ -6330,7 +6799,7 @@ ${JSON.stringify({ events: compactEvents, todos: compactTodos, ddays: compactDda
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         window.addEventListener('load', async () => {
           try {
-            const reg = await navigator.serviceWorker.register('./sw.js?v=11', { scope: './' });
+            const reg = await navigator.serviceWorker.register('./sw.js?v=12', { scope: './' });
             reg.update().catch(() => {});
             swRegistration = reg;
             if (reg.waiting) {
