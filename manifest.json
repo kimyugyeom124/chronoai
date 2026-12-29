@@ -1,10 +1,10 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "ChronoAI",
   "short_name": "ChronoAI",
   "description": "AI 비서와 실시간 PC·모바일 동기화를 지원하는 개인 일정·할 일·D-Day 앱",
-  "start_url": "/?source=pwa",
-  "scope": "/",
+  "start_url": "./?source=pwa",
+  "scope": "./",
   "display": "standalone",
   "display_override": [
     "window-controls-overlay",
